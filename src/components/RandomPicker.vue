@@ -6,6 +6,7 @@ import { notify } from '@/utils/notify'
 const store = useRosterStore()
 const running = ref(false)
 let timer: number | null = null
+const showModal = ref(false)
 
 function start() {
   if (!store.hasRoster) return
@@ -52,6 +53,13 @@ function showEncourage() {
   store.recordResult('effort')
   encourage()
   notify('info', '已记录：继续努力')
+}
+function closeModal() {
+  showModal.value = false
+}
+function openModal() {
+  if (!store.selectedName) return
+  showModal.value = true
 }
 function celebrate() {
   for (let i = 0; i < 60; i++) {
@@ -103,9 +111,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div>
-    <div style="text-align:center">
-      <div class="dashed dashed-lg" id="selected-wrap" style="margin-bottom:10px;">
+  <div style="display:flex;flex-direction:column;height:100%;">
+    <div style="text-align:center; display:flex; flex-direction:column; flex:1;">
+      <div class="dashed dashed-lg" id="selected-wrap" style="margin-bottom:10px; flex:1;">
         <div id="selected-name" style="font-size:64px;font-weight:900;">
           <template v-if="store.hasRoster">
             <span v-if="store.selectedName">{{ store.selectedName }}</span>
@@ -122,21 +130,33 @@ onBeforeUnmount(() => {
       <div style="display:flex; gap:12px; justify-content:center; margin-top:8px;">
         <button class="btn btn-primary" @click="start" :disabled="running || !store.hasRoster">开始</button>
         <button class="btn" @click="stop" :disabled="!running">停止</button>
+        <button class="btn" @click="openModal" :disabled="!store.selectedName">评价</button>
         <button class="btn" @click="store.resetRound" :disabled="!store.hasRoster">重置一轮</button>
       </div>
     </div>
-    <div v-if="store.selectedName" style="margin-top:16px; text-align:center">
-      <div style="font-size:18px; margin-bottom:10px;">请评价本次回答：</div>
-      <div style="display:flex; gap:12px; justify-content:center;">
-        <button class="btn btn-green" @click="showSuccess">回答正确 ✅</button>
-        <button class="btn btn-orange" @click="showEncourage">需要努力 💪</button>
-      </div>
-      <div style="margin-top:12px">
-        <div v-if="store.history[0]?.result === 'correct'" class="card" style="padding:12px">
-          {{ store.positivePhrases[Math.floor(Math.random()*store.positivePhrases.length)] }}
+    <div
+      v-if="store.selectedName && showModal"
+      style="position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; z-index:1000;"
+    >
+      <div
+        class="card"
+        style="width:min(280px, 90vw, 80vh); aspect-ratio:1/1; padding:18px; position:relative; background:#fff; backdrop-filter:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;"
+      >
+        <button class="btn" @click="closeModal" style="position:absolute; right:12px; top:12px;">关闭</button>
+        <div style="text-align:center; font-size:20px; font-weight:900;">
+          请评价：{{ store.selectedName }}
         </div>
-        <div v-else-if="store.history[0]?.result === 'effort'" class="card" style="padding:12px">
-          {{ store.encouragingPhrases[Math.floor(Math.random()*store.encouragingPhrases.length)] }}
+        <div style="display:flex; gap:12px; justify-content:center;">
+          <button class="btn btn-green" @click="showSuccess">回答正确 ✅</button>
+          <button class="btn btn-orange" @click="showEncourage">需要努力 💪</button>
+        </div>
+        <div style="text-align:center">
+          <div v-if="store.history[0]?.result === 'correct'" class="card" style="padding:12px">
+            {{ store.positivePhrases[Math.floor(Math.random()*store.positivePhrases.length)] }}
+          </div>
+          <div v-else-if="store.history[0]?.result === 'effort'" class="card" style="padding:12px">
+            {{ store.encouragingPhrases[Math.floor(Math.random()*store.encouragingPhrases.length)] }}
+          </div>
         </div>
       </div>
     </div>

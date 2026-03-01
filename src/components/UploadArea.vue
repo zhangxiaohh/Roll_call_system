@@ -82,8 +82,8 @@ function confirmColumn() {
 </script>
 
 <template>
-  <div @dragover="prevent" @dragenter="prevent" @dragleave="leave" @drop="onDrop">
-    <div class="dashed dashed-lg" style="text-align:center">
+  <div @dragover="prevent" @dragenter="prevent" @dragleave="leave" @drop="onDrop" style="height:100%;">
+    <div class="dashed dashed-lg" style="text-align:center; height:100%;">
       <div style="font-size:28px;">📁</div>
       <div style="margin-top:6px">拖放Excel文件到这里，或点击选择文件</div>
       <div class="hint">支持 .xlsx 格式文件</div>
@@ -96,12 +96,14 @@ function confirmColumn() {
     </div>
 
     <div v-if="columns.length && showPreview" class="card" style="padding:12px; margin-top:12px;">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div>请选择姓名所在列：</div>
-        <select v-model="selectedColumn" class="btn" style="background:#fff;color:#000">
-          <option v-for="(c,i) in columns" :key="i" :value="i">{{ c }}</option>
-        </select>
-        <button class="btn btn-primary" @click="confirmColumn">确认</button>
+      <div style="display:grid; gap:10px;">
+        <div style="font-weight:700;">请选择姓名所在列：</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select v-model="selectedColumn" class="btn" style="background:#fff;color:#000; flex:1; min-width:0">
+            <option v-for="(c,i) in columns" :key="i" :value="i">{{ c }}</option>
+          </select>
+          <button class="btn btn-primary" @click="confirmColumn">确认</button>
+        </div>
       </div>
       <div style="margin-top:10px">
         <div style="font-weight:700;margin-bottom:6px">预览（前5行）：</div>

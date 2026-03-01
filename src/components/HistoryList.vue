@@ -1,10 +1,25 @@
 <script setup lang="ts">
 import { useRosterStore } from '@/stores/roster'
 const store = useRosterStore()
+const props = defineProps<{ height?: number }>()
+function colorFor(name: string) {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h << 5) - h + name.charCodeAt(i)
+  const hue = Math.abs(h) % 360
+  return `hsl(${hue},70%,60%)`
+}
 </script>
 
 <template>
-  <div class="card" style="padding: 16px; max-height: 60vh; overflow: auto;">
+  <div
+    class="card"
+    :style="{
+      padding: '16px',
+      height: props.height ? props.height + 'px' : undefined,
+      maxHeight: props.height ? undefined : '60vh',
+      overflow: 'auto'
+    }"
+  >
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div style="font-weight:900" class="rainbow-text">🌟 今日英雄榜</div>
       <div style="opacity:.75">共 {{ store.history.length }} 条</div>
@@ -21,7 +36,23 @@ const store = useRosterStore()
         }"
       >
         <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div style="font-weight:700">{{ h.name }}</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div
+              :style="{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                display: 'grid',
+                placeItems: 'center',
+                fontWeight: 900,
+                color: '#fff',
+                background: colorFor(h.name)
+              }"
+            >
+              {{ h.name.slice(0,1).toUpperCase() }}
+            </div>
+            <div style="font-weight:700">{{ h.name }}</div>
+          </div>
           <div>
             <span v-if="h.result==='correct'" class="tag tag-green">回答正确</span>
             <span v-else class="tag tag-orange">继续努力</span>
